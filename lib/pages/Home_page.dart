@@ -158,35 +158,38 @@ class _Home_pageState extends State<Home_page> {
                   for (int i = 0; i < pontos.length; i++){
                     coordenadas.add(FlSpot(i.toDouble(), pontos[i].carga));
                   }
-                  avisoCarregarProgresso = SizedBox(
-                    height: 300,
-                    child: LineChart(
-                      LineChartData(
-                        lineBarsData: [
-                          LineChartBarData(spots: coordenadas)
-                        ],
-                        titlesData: FlTitlesData(
-                          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              interval: 1,
-                              getTitlesWidget: (value, meta) {
-                                final posicao = value.toInt();
-                                final ponto = pontos[posicao];
-                                return Text('${ponto.data.day}/${ponto.data.month}');
-                              },  
-                              
-
-
+                  avisoCarregarProgresso = Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: SizedBox(
+                      height: 300,
+                      child: LineChart(
+                        LineChartData(
+                          lineBarsData: [
+                            LineChartBarData(spots: coordenadas)
+                          ],
+                          titlesData: FlTitlesData(
+                            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                interval: 1,
+                                getTitlesWidget: (value, meta) {
+                                  final posicao = value.toInt();
+                                  final ponto = pontos[posicao];
+                                  return Text('${ponto.data.day}/${ponto.data.month}');
+                                },  
+                                
+                    
+                    
+                              )
                             )
+                    
+                    
+                    
                           )
-
-
-
                         )
-                      )
+                      ),
                     ),
                   );
                 }
