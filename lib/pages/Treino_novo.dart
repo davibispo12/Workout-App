@@ -20,6 +20,7 @@ class _TreinoNovoState extends State<TreinoNovo> {
  final TextEditingController _seriescontroller = TextEditingController();
  final TextEditingController _repeticoescontroller = TextEditingController();
  final TextEditingController _cargacontroller = TextEditingController();
+ final TextEditingController _novoPesocontroller = TextEditingController();
  final _formkeyAdicionarExercicio = GlobalKey<FormState>();
  final _formkeysalvar = GlobalKey<FormState>();
  final _focusSeries = FocusNode();
@@ -30,7 +31,7 @@ class _TreinoNovoState extends State<TreinoNovo> {
  void initState(){
   super.initState();
   if (widget.treinoParaEditar != null){
-    _diacontroller.text = widget.treinoParaEditar!.dia;
+    _diacontroller.text = widget.treinoParaEditar!.nome;
     exerciciosAdicionados = widget.treinoParaEditar!.exercicios;
   }
  }
@@ -44,6 +45,7 @@ class _TreinoNovoState extends State<TreinoNovo> {
  _focusCarga.dispose();
  _focusRepeticoes.dispose();
  _focusSeries.dispose();
+ _novoPesocontroller.dispose();
  super.dispose();
  }
 
@@ -151,18 +153,11 @@ class _TreinoNovoState extends State<TreinoNovo> {
         onChanged: (novomusculo){
           setState(() {
             grupoMuscularSelecionado = novomusculo;
-          });
-        }
-
-        )
-          ]
-
-         
+        });
+         }
+         )]
+          ),
         ),
-        
-        
-        ),
-        
         Form(
           key: _formkeysalvar,
           child: 
@@ -175,7 +170,7 @@ class _TreinoNovoState extends State<TreinoNovo> {
           return null;
         },
           decoration: InputDecoration(
-            hintText: "Dia"
+            hintText: "Nome"
            ),),
           ),SizedBox(height: 16,),
         
@@ -206,14 +201,15 @@ class _TreinoNovoState extends State<TreinoNovo> {
             if(widget.treinoParaEditar == null){
               final treinoNovo = Treino(
               id: Uuid().v4(),
-              dia: _diacontroller.text, 
+              nome: _diacontroller.text, 
+              data: DateTime.now(),
               exercicios: exerciciosAdicionados
               );
               Treinocontroller().add(treinoNovo);
               }
               else {
                 final treinoatualizado = widget.treinoParaEditar!.copyWith(
-                  dia: _diacontroller.text,
+                  nome: _diacontroller.text,
                   exercicios: exerciciosAdicionados
                 );
                 Treinocontroller().update(treinoatualizado);
@@ -222,7 +218,58 @@ class _TreinoNovoState extends State<TreinoNovo> {
               Navigator.pop(context);
           }}, 
           child: Text("Salvar")
-          )
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: exerciciosAdicionados.length,
+              itemBuilder:(context, index){
+               final exercicioNovo = exerciciosAdicionados [index];
+               return ListTile(
+                onTap: (){
+                  showDialog(
+                    context: context,
+                     builder: (context){
+                      return AlertDialog(
+                        title: Text("Novo peso"),
+                        content: TextField(
+                          controller: _novoPesocontroller,
+                          decoration: InputDecoration(hintText: "Novo peso"),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: (){
+                              final pesoNovo = double.tryParse(_novoPesocontroller.text);
+                              if(pesoNovo != null){
+                                final copiaPeso = exercicioNovo.copyWith(carga: pesoNovo);
+                                setState(() {
+                                   exerciciosAdicionados = exerciciosAdicionados.map((e){
+                                  if (e.id == copiaPeso.id){
+                                    return copiaPeso;
+                                  }
+                                  else {
+                                    return e;
+                                  }
+                                }).toList();
+                                });
+                              }
+                              _novoPesocontroller.clear();
+                              Navigator.pop(context);
+                            }, 
+                            child: Text("Confirmar")
+                            )
+                        ],
+                      );
+                     }
+                     );
+                },
+                title: Text(exercicioNovo.nome),
+                subtitle: Text(exercicioNovo.carga.toString()),
+
+               );
+              }
+
+              )
+            )
       ],
     ),
 

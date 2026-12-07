@@ -45,5 +45,5 @@ app.*.map.json
 /android/app/release
 
 #Anotações pessoais (ficam fora do repo público)
-Claude.md
-caderno/
+CLAUDE.md
+privado/
